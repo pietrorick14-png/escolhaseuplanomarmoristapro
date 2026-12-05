@@ -13,7 +13,10 @@
   function gc(n) { var m = document.cookie.match('(?:^|;)\\s*' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
   function sc(n, v, d) { try { document.cookie = n + '=' + encodeURIComponent(v) + ';path=/;max-age=' + d * 86400 + ';domain=.' + ROOT + ';SameSite=Lax'; } catch (e) {} }
   var q = new URLSearchParams(location.search), novo = {}, tem = false;
-  K.forEach(function (k) { var v = q.get(k); if (v) { novo[k] = v; tem = true; } });
+  // o link pode vir com a mesma UTM duas vezes (modelo colado no endereço do anúncio + parâmetros da Meta):
+  // fica a que veio preenchida; modelo sem preencher ({{ad.id}}) não serve
+  function boa(v) { return v && v.indexOf('{{') < 0 && v.indexOf('%7B%7B') < 0; }
+  K.forEach(function (k) { var all = q.getAll(k), v = all.filter(boa)[0]; if (v) { novo[k] = v; tem = true; } if (all.length > 1 || (all[0] && !boa(all[0]))) { q.delete(k); if (v) q.set(k, v); } });
   var s = {};
   try { s = JSON.parse(gc('rd_utm') || localStorage.getItem('rd_utm') || '{}') || {}; } catch (e) { s = {}; }
   if (tem && (novo.utm_source || novo.fbclid || novo.utm_campaign)) s = novo; // clique novo num anúncio vale mais
