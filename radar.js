@@ -48,7 +48,8 @@
   // pixel da Meta
   if (PX.length) {
     !function (f, b, e, v, n, t, x) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; x = b.getElementsByTagName(e)[0]; x.parentNode.insertBefore(t, x); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
-    PX.forEach(function (id) { fbq('init', id); fbq('trackSingle', id, 'PageView'); });
+    // correspondência avançada: o id da visita liga o que o navegador manda com o que o servidor manda (InitiateCheckout e compra)
+    PX.forEach(function (id) { fbq('init', id, { external_id: sid }); fbq('trackSingle', id, 'PageView'); });
   }
   // clique em comprar (a página chama a função compra-site): InitiateCheckout + avisa o Radar
   var avisado = 0;
