@@ -2,7 +2,7 @@
    - guarda as UTMs do anúncio (e o fbclid) por 90 dias, no domínio principal (vale para os subdomínios)
    - recoloca as UTMs no endereço da página, para o checkout (compra-site) mandar para a Stripe
    - leva as UTMs nos links para as outras páginas do mesmo domínio e para a Stripe
-   - pixel da Meta direto (PageView e InitiateCheckout), nos pixels de data-pixels
+   - pixel da Meta direto (PageView e InitiateCheckout), nos pixels de data-pixels; o InitiateCheckout vai também pelo servidor (API de Conversões)
    - no clique de comprar, avisa o Radar (navegador, IP, fbp/fbc) para a compra ir certinha pela API de Conversões
    Uso: <script src="/radar.js" data-pixels="ID1,ID2"></script> no <head>, ANTES dos outros scripts da página (não usar async). */
 (function () {
@@ -54,9 +54,10 @@
   var avisado = 0;
   function checkout() {
     if (Date.now() - avisado < 3000) return; avisado = Date.now();
-    PX.forEach(function (id) { try { fbq('trackSingle', id, 'InitiateCheckout', { currency: 'BRL' }); } catch (e) {} });
+    var eid = 'ic_' + sid + '_' + Date.now(); // o mesmo id vai pelo navegador e pelo servidor (a Meta junta e não conta em dobro)
+    PX.forEach(function (id) { try { fbq('trackSingle', id, 'InitiateCheckout', { currency: 'BRL' }, { eventID: eid }); } catch (e) {} });
     try {
-      var body = JSON.stringify({ sid: sid, fbp: gc('_fbp'), fbc: gc('_fbc'), url: location.href.split('?')[0], utm: s });
+      var body = JSON.stringify({ sid: sid, fbp: gc('_fbp'), fbc: gc('_fbc'), url: location.href.split('?')[0], utm: s, eid: eid, px: PX });
       if (!(navigator.sendBeacon && navigator.sendBeacon(R + '/c', new Blob([body], { type: 'text/plain' })))) fetch(R + '/c', { method: 'POST', body: body, mode: 'no-cors', keepalive: true });
     } catch (e) {}
   }
