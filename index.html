@@ -153,7 +153,7 @@ h1{text-align:center;font-size:clamp(22px,4vw,30px);font-weight:800;letter-spaci
     equipe:{nome:'PRO Equipe',mes:'R$ 119,90',mesDe:'R$ 349,90',desc:'66',pixMes:'R$ 129,90',ano:'R$ 1.151',anoMes:'R$ 95,92',eco:'Economize R$ 287'}};
   var pg=document.getElementById('pg'),pgIn=document.getElementById('pg-in'),outras=false,plAtual='equipe',foco=null;
   function paga(plano,metodo,b){if(b.dataset.ab)return;var t=b.innerHTML,qs=new URLSearchParams(location.search),utm={};
-    ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','src','sck'].forEach(function(k){var v=qs.get(k);if(v)utm[k]=v;});
+    ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','src','sck'].forEach(function(k){var v=qs.get(k);if(v)utm[k]=v;});if(!utm.src&&/^v3_/.test(String(window.radarVt||'')))utm.src=String(window.radarVt);
     var funilQ=qs.get('funil'),funil=/^[a-z0-9_-]{2,20}$/i.test(funilQ||'')?funilQ:'vsl';
     b.dataset.ab='1';b.innerHTML='Abrindo o pagamento…';var volta=function(){b.innerHTML=t;delete b.dataset.ab;};
     fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({acao:'checkout',plano:plano,metodo:metodo,utm:utm,divulg:null,funil:funil})})

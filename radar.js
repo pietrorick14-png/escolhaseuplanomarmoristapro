@@ -4,6 +4,7 @@
    - leva as UTMs nos links para as outras páginas do mesmo domínio e para a Stripe
    - pixel da Meta direto (PageView e InitiateCheckout), nos pixels de data-pixels; o InitiateCheckout vai também pelo servidor (API de Conversões)
    - no clique de comprar, avisa o Radar (navegador, IP, fbp/fbc) para a compra ir certinha pela API de Conversões
+   - guarda o código de conversão do VTurb (src=v3_..., posto pelo botão do vídeo) e manda no clique; o Radar avisa o VTurb quando a venda cai
    Uso: <script src="/radar.js" data-pixels="ID1,ID2"></script> no <head>, ANTES dos outros scripts da página (não usar async). */
 (function () {
   var S = document.currentScript, PX = ((S && S.getAttribute('data-pixels')) || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
@@ -24,6 +25,12 @@
   var sid = gc('rd_sid');
   if (!sid) { sid = ''; var L = 'abcdefghijklmnopqrstuvwxyz'; for (var i = 0; i < 14; i++) sid += L[Math.floor(Math.random() * 26)]; }
   sc('rd_sid', sid, 90);
+  window.radarSid = sid;
+  // código de conversão do VTurb: chega como ?src=v3_... pelo botão do vídeo; vale 3 dias (o último clique no vídeo ganha)
+  var vt = (q.get('src') || '').trim();
+  if (/^v3_[A-Za-z0-9_.-]{10,300}$/.test(vt)) { sc('rd_vt', vt, 3); try { localStorage.setItem('rd_vt', vt); } catch (e) {} }
+  else { vt = gc('rd_vt'); if (!/^v3_/.test(vt)) vt = ''; }
+  window.radarVt = vt;
   // fbc (clique do anúncio) para a Meta reconhecer quem comprou
   if (novo.fbclid && !gc('_fbc')) sc('_fbc', 'fb.1.' + Date.now() + '.' + novo.fbclid, 90);
   // utm_content leva o clique e a visita até a Stripe: "anúncio|ID::fbclid::rd_visita"
@@ -61,7 +68,7 @@
     var eid = 'ic_' + sid + '_' + Date.now(); // o mesmo id vai pelo navegador e pelo servidor (a Meta junta e não conta em dobro)
     PX.forEach(function (id) { try { fbq('trackSingle', id, 'InitiateCheckout', { currency: 'BRL' }, { eventID: eid }); } catch (e) {} });
     try {
-      var body = JSON.stringify({ sid: sid, fbp: gc('_fbp'), fbc: gc('_fbc'), url: location.href.split('?')[0], utm: s, eid: eid, px: PX });
+      var body = JSON.stringify({ sid: sid, fbp: gc('_fbp'), fbc: gc('_fbc'), url: location.href.split('?')[0], utm: s, eid: eid, px: PX, vt: vt || undefined });
       if (!(navigator.sendBeacon && navigator.sendBeacon(R + '/c', new Blob([body], { type: 'text/plain' })))) fetch(R + '/c', { method: 'POST', body: body, mode: 'no-cors', keepalive: true });
     } catch (e) {}
   }
